@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Страница магазина</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="style.css"> 
+    <style>
+        body { background: var(--bg-color); color: var(--text-color); margin: 0; font-family: sans-serif; overflow-x: hidden; }
+        .admin-container { padding: 20px; text-align: center; }
+        .profile-header { margin-top: 10px; }
+        .main-avatar { width: 110px; height: 110px; border-radius: 30px; object-fit: cover; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border: 3px solid var(--btn-color); }
+        .shop-title { margin: 15px 0 5px; font-size: 22px; font-weight: 700; }
+        .shop-desc { color: var(--hint-color); font-size: 14px; margin-bottom: 20px; padding: 0 20px; line-height: 1.4; }
+        
+        /* Рейтинг */
+        .rating-badge { display: flex; align-items: center; justify-content: center; gap: 4px; margin-bottom: 15px; cursor: pointer; }
+        .star-icon { color: #ffb900; font-size: 18px; }
+        #ratingValue { font-weight: bold; font-size: 16px; }
+        #ratingCount { color: var(--hint-color); font-size: 13px; }
+
+        /* Кнопки управления */
+        .admin-buttons { display: none; flex-direction: column; gap: 10px; padding: 0 20px; }
+        .edit-btn { background: var(--sec-bg-color); color: var(--text-color); border: none; padding: 12px; border-radius: 12px; font-weight: 600; cursor: pointer; }
+        .add-item-btn { background: var(--btn-color); color: white; border: none; padding: 14px; border-radius: 12px; font-weight: 600; font-size: 16px; cursor: pointer; }
+        
+        .items-section { margin-top: 30px; text-align: left; padding: 0 15px; }
+        .section-label { font-size: 18px; font-weight: 700; margin-bottom: 15px; display: block; border-left: 4px solid var(--btn-color); padding-left: 10px; }
+        
+        .items-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+        /* Hover and card animations */
+        .store-card { transition: transform 0.16s ease, box-shadow 0.16s ease; }
+        .store-card:hover { transform: translateY(-6px); box-shadow: 0 10px 30px rgba(0,0,0,0.12); }
+
+        /* Skeleton loader */
+        .skeleton { background: linear-gradient(90deg, rgba(0,0,0,0.03) 25%, rgba(0,0,0,0.06) 50%, rgba(0,0,0,0.03) 75%); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
+        @keyframes shimmer { from { background-position: 200% 0 } to { background-position: -200% 0 } }
+
+        .store-header-controls { display:flex; gap:8px; align-items:center; justify-content:center; margin-bottom:8px; }
+        .control-btn { background: none; border: none; padding:8px; border-radius:10px; cursor:pointer; }
+        .control-btn:hover { background: rgba(0,0,0,0.04); }
+        .fav-active { color: #ff6b6b; transform: scale(1.06); }
+
+        /* Стили шторки и инпутов */
+        .overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 100; backdrop-filter: blur(2px); }
+        .bottom-sheet { position: fixed; bottom: -100%; left: 0; right: 0; background: var(--bg-color); border-radius: 20px 20px 0 0; transition: bottom 0.3s ease; z-index: 101; box-shadow: 0 -5px 15px rgba(0,0,0,0.1); }
+        .bottom-sheet.show { bottom: 0; }
+        .sheet-header { padding: 15px; text-align: center; border-bottom: 1px solid rgba(0,0,0,0.05); }
+        .pull-item { width: 40px; height: 4px; background: var(--hint-color); border-radius: 2px; margin: 0 auto 10px; opacity: 0.3; }
+        
+        .modal-input { width: 100%; background: var(--sec-bg-color); border: 1px solid rgba(0,0,0,0.05); border-radius: 12px; padding: 14px; margin-bottom: 12px; color: var(--text-color); font-size: 16px; box-sizing: border-box; outline: none; }
+        .price-input-container { background: var(--sec-bg-color); border-radius: 12px; padding: 12px; display: flex; align-items: center; border: 1px solid rgba(0,0,0,0.05); }
+        .price-input-container input { background: none; border: none; color: var(--text-color); font-size: 16px; width: 100%; outline: none; }
+
+        .avatar-upload { background: var(--sec-bg-color); border: 2px dashed var(--hint-color); border-radius: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; position: relative; }
+        
+        /* Звезды в шторке отзывов */
+        .stars-selector { font-size: 35px; margin: 15px 0; color: var(--hint-color); letter-spacing: 5px; }
+        .stars-selector span { cursor: pointer; transition: transform 0.1s; display: inline-block; }
+        .star-active { color: #ffb900; }
+
+        /* Секция загрузки файла */
+        #fileUploadSection { border-top: 1px solid rgba(0,0,0,0.05); padding-top: 15px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="admin-container">
+        <div class="profile-header">
+            <img id="storeAvatar" src="/static/avatars/shop_8455066951.jfif" class="main-avatar">
+            <h2 id="storeName" class="shop-title">Загрузка...</h2>
+            
+            <div class="rating-badge" onclick="openRatingSheet()">
+                <span class="star-icon">★</span>
+                <span id="ratingValue">5.0</span>
+                <span id="ratingCount">(0 отзывов)</span>
+            </div>
+                <div style="display:flex; flex-direction:column; align-items:center;">
+                    <div class="store-header-controls">
+                        <button id="favBtn" class="control-btn" title="Добавить в избранное" onclick="toggleFavorite()">♡</button>
+                        <button id="shareBtn" class="control-btn" title="Поделиться" onclick="shareStore()">🔗</button>
+                    </div>
+                </div>
+
+            <p id="storeDescription" class="shop-desc">Подождите, данные загружаются...</p>
+        </div>
+
+        <div id="adminControls" class="admin-buttons">
+            <button class="add-item-btn" onclick="openItemSheet()">+ Добавить товар</button>
+            <button class="edit-btn" onclick="tg.showAlert('Редактирование профиля будет доступно позже')">Редактировать профиль</button>
+        </div>
+
+        <div class="items-section">
+            <span id="itemsTitle" class="section-label">Товары</span>
+            <div id="myItemsGrid" class="items-grid"></div>
+        </div>
+    </div>
+
+    <div class="overlay" id="itemOverlay" onclick="closeItemSheet()"></div>
+    <div class="bottom-sheet" id="itemSheet">
+        <div class="sheet-header">
+            <div class="pull-item"></div>
+            <h3 style="margin: 0;">Новый товар</h3>
+        </div>
+        <div class="sheet-content" style="padding: 20px; max-height: 80vh; overflow-y: auto;">
+            <div class="avatar-upload" onclick="document.getElementById('itemFileInput').click()" id="itemFrame" style="width: 100%; height: 180px; margin-bottom: 15px;">
+                <img id="itemPreview" src="" style="display:none; width:100%; height:100%; object-fit:cover; border-radius:15px;">
+                <span id="itemPlusIcon" style="font-size: 40px; color: var(--hint-color);">+</span>
+                <input type="file" id="itemFileInput" hidden accept="image/*" onchange="previewItemImage(this)">
+            </div>
+            
+            <input type="text" id="itemName" class="modal-input" placeholder="Название товара">
+            <textarea id="itemDesc" class="modal-input" placeholder="Краткое описание" style="height:100px; resize:none; padding-top:12px;"></textarea>
+            
+            <div class="price-input-container">
+                <input type="number" id="itemPrice" placeholder="Цена (₽)" inputmode="decimal">
+            </div>
+
+            <div id="fileUploadSection" style="display: none;">
+                <label style="font-size: 13px; color: var(--hint-color); display: block; margin-bottom: 8px; font-weight: 600;">
+                    📦 Файл товара (архив, документ и т.д.):
+                </label>
+                <input type="file" id="digitalFile" class="modal-input" style="padding: 10px; border: 1px dashed var(--hint-color); background: none;">
+            </div>
+
+            <button class="add-item-btn" onclick="createNewItem()" style="margin-top:20px; width:100%;">Опубликовать</button>
+        </div>
+    </div>
+
+    <div class="overlay" id="ratingOverlay" onclick="closeRatingSheet()"></div>
+    <div class="bottom-sheet" id="ratingSheet">
+        <div class="sheet-header">
+            <div class="pull-item"></div>
+            <h3 style="margin: 0;">Оценить магазин</h3>
+        </div>
+        <div class="sheet-content" style="padding: 20px; text-align: center;">
+            <p style="margin-bottom: 5px;">Ваша оценка</p>
+            <div class="stars-selector" id="starContainer">
+                <span onclick="setRating(1)">☆</span><span onclick="setRating(2)">☆</span><span onclick="setRating(3)">☆</span><span onclick="setRating(4)">☆</span><span onclick="setRating(5)">☆</span>
+            </div>
+            <textarea id="reviewComment" class="modal-input" placeholder="Напишите ваш отзыв (необязательно)" style="height:80px; resize:none;"></textarea>
+            <button class="add-item-btn" onclick="submitReview()" style="margin-top:20px; width:100%;">Отправить отзыв</button>
+        </div>
+    </div>
+
+    <script src="store_admin.js"></script>
+</body>
+</html>

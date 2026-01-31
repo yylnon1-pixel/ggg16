@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Marketplace</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --bg-color: var(--tg-theme-bg-color, #ffffff);
+            --sec-bg-color: var(--tg-theme-secondary-bg-color, #f4f4f5);
+            --text-color: var(--tg-theme-text-color, #000000);
+            --hint-color: var(--tg-theme-hint-color, #999999);
+            --btn-color: var(--tg-theme-button-color, #248bed);
+            --btn-text-color: var(--tg-theme-button-text-color, #ffffff);
+        }
+
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif; 
+            background: var(--sec-bg-color); 
+            color: var(--text-color); 
+            margin: 0; 
+            padding-bottom: 50px;
+            overflow-x: hidden;
+        }
+        
+        /* Шапка */
+        .header {
+            background: var(--bg-color);
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        .logo-area { display: flex; align-items: center; gap: 8px; }
+        
+        .my-btn {
+            background: var(--btn-color);
+            color: var(--btn-text-color);
+            border: none;
+            border-radius: 8px;
+            padding: 5px 12px;
+            font-weight: 800;
+            font-size: 12px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .my-btn:active { opacity: 0.8; }
+
+        .user-profile { display: flex; align-items: center; gap: 8px; }
+        .user-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--sec-bg-color); object-fit: cover; }
+        .user-name { font-weight: 600; font-size: 14px; }
+
+        /* Навигация */
+        .nav-bar {
+            display: flex;
+            align-items: center;
+            background: var(--bg-color);
+            padding: 10px 15px;
+            gap: 10px;
+            position: sticky; top: 0; z-index: 10;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        .nav-tabs { display: flex; flex: 1; gap: 8px; }
+        .tab-btn {
+            flex: 1; padding: 10px; border: none; border-radius: 10px;
+            background: var(--sec-bg-color); color: var(--hint-color);
+            font-weight: bold; font-size: 13px; cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tab-btn.active { background: var(--btn-color); color: var(--btn-text-color); }
+
+        /* Контент каталога */
+        #content { padding: 10px; }
+        
+        .store-card { 
+            background: var(--bg-color); 
+            padding: 12px; 
+            border-radius: 16px; 
+            margin-bottom: 12px; 
+            display: flex; 
+            align-items: center; 
+            gap: 12px;
+            border: 1px solid rgba(0,0,0,0.03);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+        }
+        .store-img { width: 54px; height: 54px; border-radius: 14px; object-fit: cover; background: var(--sec-bg-color); }
+        .store-info { flex: 1; }
+        .store-name { font-weight: 700; font-size: 16px; margin: 0; }
+        .store-cat { font-size: 12px; color: var(--hint-color); margin-top: 2px; }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="logo-area">
+            <span style="font-weight: 900; letter-spacing: 0.5px; font-size: 18px;">MARKET</span>
+            <button class="my-btn" id="myBusinessBtn" onclick="handleMyBusiness()">My</button>
+        </div>
+        <div class="user-profile">
+            <span id="user-name" class="user-name">User</span>
+            <img id="user-photo" class="user-avatar" src="" alt="" style="display: none;">
+        </div>
+    </div>
+
+    <div id="mainCatalog">
+        <div class="nav-bar">
+            <div class="nav-tabs">
+                <button class="tab-btn active" id="tab-products" onclick="switchTab('products', this)">Товары</button>
+                <button class="tab-btn" id="tab-services" onclick="switchTab('services', this)">Услуги</button>
+            </div>
+        </div>
+        <div id="content">
+            </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

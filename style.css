@@ -1,0 +1,132 @@
+:root {
+    /* Цвета из темы Telegram */
+    --bg-color: var(--tg-theme-bg-color, #ffffff);
+    --sec-bg-color: var(--tg-theme-secondary-bg-color, #f4f4f5);
+    --text-color: var(--tg-theme-text-color, #000000);
+    --hint-color: var(--tg-theme-hint-color, #8e8e93);
+    --btn-color: var(--tg-theme-button-color, #007aff);
+    --btn-text-color: var(--tg-theme-button-text-color, #ffffff);
+}
+
+body { 
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+    background: var(--bg-color); 
+    color: var(--text-color); 
+    margin: 0; 
+    overflow-x: hidden;
+}
+
+/* Контейнер профиля/админки */
+.profile-block { 
+    display: flex; 
+    align-items: center; 
+    padding: 20px; 
+    border-bottom: 1px solid rgba(0,0,0,0.05); 
+}
+
+/* Карточка товара в списке */
+.item-wrapper { 
+    padding: 15px; 
+    border-bottom: 1px solid rgba(0,0,0,0.05); 
+    background: var(--bg-color);
+    transition: background 0.2s;
+}
+
+.item-wrapper:active { background: var(--sec-bg-color); }
+
+.item-short { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+}
+
+.price { 
+    font-weight: bold; 
+    color: var(--btn-color); 
+    font-size: 16px;
+}
+
+/* Кнопки */
+.buy-btn, .add-item-btn, .create-btn { 
+    width: 100%; 
+    padding: 14px; 
+    background: var(--btn-color); 
+    color: var(--btn-text-color); 
+    border: none; 
+    border-radius: 12px; 
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+}
+
+.buy-btn:active, .create-btn:active { 
+    opacity: 0.8; 
+    transform: scale(0.98); 
+}
+
+/* ЛОГИКА ШТОРКИ (Bottom Sheet) */
+.overlay {
+    display: none; /* Скрыт по умолчанию */
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(2px);
+    z-index: 1000;
+}
+
+.bottom-sheet {
+    position: fixed;
+    bottom: -100%; /* Спрятана внизу */
+    left: 0;
+    right: 0;
+    background: var(--bg-color);
+    border-radius: 20px 20px 0 0;
+    transition: bottom 0.3s cubic-bezier(0.1, 0.7, 0.3, 1);
+    z-index: 1001;
+    padding-bottom: env(safe-area-inset-bottom);
+    box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
+}
+
+.bottom-sheet.show {
+    bottom: 0; /* Состояние при открытии */
+}
+
+/* Поля ввода в шторке */
+.modal-input {
+    width: 100%;
+    background: var(--sec-bg-color);
+    border: 1px solid rgba(0,0,0,0.05);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+    color: var(--text-color);
+    font-size: 16px;
+    box-sizing: border-box;
+    outline: none;
+}
+
+/* Контейнер загрузки фото товара */
+.avatar-upload {
+    background: var(--sec-bg-color);
+    border: 2px dashed var(--hint-color);
+    border-radius: 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+}
+
+/* Анимация появления контента */
+@keyframes fadeIn { 
+    from { opacity: 0; transform: translateY(10px); } 
+    to { opacity: 1; transform: translateY(0); } 
+}
+
+.item-full { 
+    padding-top: 10px; 
+    color: var(--hint-color); 
+    animation: fadeIn 0.3s ease-out; 
+}
